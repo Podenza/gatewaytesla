@@ -138,6 +138,11 @@ const server = http.createServer(async (req, res) => {
     try { const d = JSON.parse(body.toString()); if (d.cookie) { S.finops.cookie = d.cookie; guardar(); await checkFinops(); return res.end(JSON.stringify({ ok: true, estado: APPS.finops.estado })); } } catch {}
     res.writeHead(400); return res.end(JSON.stringify({ error: "envía {cookie:...}" }));
   }
+  // /admin/infocert : subir Bearer (el gateway igual re-loguea solo con user/pass)
+  if (p === "/admin/infocert" && req.method === "POST") {
+    try { const d = JSON.parse(body.toString()); if (d.bearer) { S.infocert.bearer = d.bearer; if (d.cookie) S.infocert.cookie = d.cookie; guardar(); await refrescarInfocert(); return res.end(JSON.stringify({ ok: true, estado: APPS.infocert.estado })); } } catch {}
+    res.writeHead(400); return res.end(JSON.stringify({ error: "envía {bearer:...}" }));
+  }
   // /admin/visagi : subir cookie+xsrf de Visagi (recaptura cuando caduque)
   if (p === "/admin/visagi" && req.method === "POST") {
     try { const d = JSON.parse(body.toString()); if (d.cookie) { S.visagi.cookie = d.cookie; if (d.xsrf) S.visagi.xsrf = d.xsrf; guardar(); await heartbeatVisagi(); return res.end(JSON.stringify({ ok: true, estado: APPS.visagi.estado })); } } catch {}
