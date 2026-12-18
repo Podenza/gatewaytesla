@@ -129,6 +129,19 @@ const server = http.createServer(async (req, res) => {
   // resto: requiere token
   if (!autorizado(req)) { res.writeHead(401, { "content-type": "application/json" }); return res.end(JSON.stringify({ error: "no autorizado (falta Bearer GATEWAY_TOKEN)" })); }
 
+  // /session/<app>: entrega las credenciales FRESCAS para que el worker haga una operación coherente
+  // (ej. descargar documentos de Visagi, que exigen continuidad de sesión). El gateway las mantiene
+  // vivas; el worker las usa directo durante un caso. Es la vía para operaciones sensibles a sesión.
+  const ms = p.match(/^\/session\/(visagi|infocert|finops)$/);
+  if (ms && req.method === "GET") {
+    const app = ms[1];
+    const out = { app, estado: APPS[app].estado };
+    if (app === "visagi") { out.cookie = S.visagi.cookie; out.xsrf = S.visagi.xsrf || ""; }
+    if (app === "infocert") { out.bearer = S.infocert.bearer; out.cookie = S.infocert.cookie || ""; }
+    if (app === "finops") { out.cookie = S.finops.cookie; }
+    res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(out));
+  }
+
   // leer body si aplica
   let body = null;
   if (!["GET", "HEAD"].includes(req.method)) { const chunks = []; for await (const c of req) chunks.push(c); body = Buffer.concat(chunks); }
