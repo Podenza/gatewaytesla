@@ -1,0 +1,11 @@
+{
+  "name": "santander-session-gateway",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Gateway que mantiene vivas las sesiones de Visagi/InfoCert/FinOps y las expone por proxy protegido.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

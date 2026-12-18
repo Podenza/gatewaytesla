@@ -1,0 +1,35 @@
+# Blueprint de Render para el Gateway de Sesiones.
+# Al conectar este repo en Render (New → Blueprint), crea el servicio con esta config.
+# Las credenciales NO van aquí: se cargan como env vars secretas en el dashboard o por API.
+services:
+  - type: web
+    name: santander-session-gateway
+    runtime: node
+    plan: starter           # de pago: NO duerme (el Free sí duerme a los 15 min y rompe el keep-alive)
+    region: oregon
+    buildCommand: npm install
+    startCommand: node server.mjs
+    healthCheckPath: /status
+    disk:
+      name: sessions
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SESSIONS_FILE
+        value: /data/sessions.json
+      - key: GATEWAY_TOKEN
+        sync: false         # se define a mano (secreto): token que usan los agentes
+      - key: INFOCERT_USER
+        sync: false
+      - key: INFOCERT_PASS
+        sync: false
+      - key: INFOCERT_BEARER
+        sync: false
+      - key: INFOCERT_COOKIE
+        sync: false
+      - key: VISAGI_COOKIE
+        sync: false
+      - key: VISAGI_XSRF
+        sync: false
+      - key: FINOPS_COOKIE
+        sync: false
